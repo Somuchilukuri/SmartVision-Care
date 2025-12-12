@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fall Detection</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <h1>Live Fall Detection System</h1>
+
+    <video id="video" width="640" height="480" autoplay></video>
+    <p id="status">Connecting to camera...</p>
+
+    <!-- Alarm sound -->
+    <audio id="alarm-sound" src="/static/alarm.mp3"></audio>
+
+    <script>
+        const video = document.getElementById('video');
+        const statusText = document.getElementById('status');
+        const alarm = document.getElementById("alarm-sound");
+
+        // Camera Access
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => { alert("Camera access failed: " + err); });
+
+        video.addEventListener('playing', () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            setInterval(() => {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+
+                ctx.drawImage(video, 0, 0);
+                const imageData = canvas.toDataURL('image/jpeg');
+
+                fetch('/detect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ frame: imageData })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.fall) {
+                        statusText.innerHTML = "🚨 FALL DETECTED!";
+                        statusText.style.color = "red";
+
+                        alarm.play();  // play alarm
+                    } else {
+                        statusText.innerHTML = "🙂 No Fall";
+                        statusText.style.color = "white";
+
+                        alarm.pause();
+                        alarm.currentTime = 0; // reset
+                    }
+                });
+
+            }, 600);
+        });
+    </script>
+
+</body>
+</html>

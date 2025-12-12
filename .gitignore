@@ -1,0 +1,33 @@
+# ---- Python ----
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+
+# ---- Virtual Environment ----
+venv/
+.env/
+ENV/
+*.env
+
+# ---- Flask ----
+instance/
+*.log
+
+# ---- YOLO / Ultralytics ----
+runs/
+*.pt
+*.onnx
+
+# ---- Node / CSS Tools (if any) ----
+node_modules/
+dist/
+build/
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db
+
+# ---- VS Code ----
+.vscode/
